@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Knock Knock — Who's There? Animal Quiz (Volume 2)</title>
+<style>
+  :root {
+    --bg: #f7f5ef;
+    --card: #ffffff;
+    --ink: #222;
+    --muted: #6a6a6a;
+    --accent: #1e6091;
+    --accent-soft: #e3f0f8;
+    --good: #1f8b4c;
+    --good-soft: #e6f4ea;
+    --bad: #b00020;
+    --bad-soft: #fdecea;
+    --border: #d8d8d2;
+    --shadow: 0 6px 18px rgba(0,0,0,.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  header h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .2px; }
+  header p { margin: 0; opacity: .92; font-size: 14px; }
+  main { max-width: 880px; margin: 24px auto; padding: 0 16px 80px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; margin-bottom: 14px;
+  }
+  .controls button {
+    background: #fff; border: 1px solid var(--border); color: var(--ink);
+    padding: 8px 14px; border-radius: 8px; font-size: 14px; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .controls button:hover { background: #ecf2f7; }
+  .controls .primary {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .controls .primary:hover { background: #154a72; }
+  .progress { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .station {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 22px 14px;
+    margin-bottom: 22px; box-shadow: var(--shadow);
+  }
+  .station h2 { color: var(--accent); margin: 0 0 14px; font-size: 19px; }
+  .question { margin: 18px 0 6px; }
+  .qimg {
+    max-width: 100%; max-height: 280px;
+    border-radius: 10px; border: 1px solid var(--border);
+    display: block; margin: 8px 0; background: #fff;
+  }
+  .question .qtext { font-weight: 600; margin-bottom: 8px; }
+  .question .qtype {
+    display: inline-block; font-size: 11px; color: var(--muted);
+    background: #ecf2f7; padding: 2px 8px; border-radius: 999px;
+    margin-bottom: 6px; letter-spacing: .5px; text-transform: uppercase;
+  }
+  .options { display: grid; gap: 8px; margin: 8px 0 0; }
+  .option {
+    display: block; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    cursor: pointer; background: #fff;
+    transition: all .15s ease; font-size: 14.5px;
+  }
+  .option:hover { background: #f4f8fb; }
+  .option input { margin-right: 8px; }
+  .option.correct {
+    background: var(--good-soft); border-color: var(--good);
+    color: var(--good); font-weight: 600;
+  }
+  .option.wrong {
+    background: var(--bad-soft); border-color: var(--bad); color: var(--bad);
+  }
+  .feedback {
+    margin-top: 8px; font-size: 13px; color: var(--muted);
+    font-style: italic; min-height: 18px;
+  }
+  .scorecard {
+    position: sticky; bottom: 16px; background: #fff;
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 18px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 12px; margin-top: 20px;
+  }
+  .scorecard .label { font-size: 13px; color: var(--muted); }
+  .scorecard .value { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .scorecard button {
+    margin-left: auto; background: var(--accent); color: #fff;
+    border: none; padding: 8px 14px; border-radius: 8px;
+    cursor: pointer; font-size: 14px;
+  }
+  .scorecard button:hover { background: #154a72; }
+  .legend {
+    background: var(--accent-soft); padding: 10px 14px;
+    border-radius: 10px; font-size: 13px; color: #0f3957; margin-bottom: 16px;
+  }
+  @media (max-width: 600px) {
+    header h1 { font-size: 19px; }
+    .station { padding: 16px; }
+    .qimg { max-height: 220px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Knock Knock — Who's There? Animal Quiz · Volume 2</h1>
+  <p>30 stations · 90 questions · Diet, Classification, Tracks, Reproduction, Anatomy & Field Identification</p>
+</header>
+
+<main>
+  <div class="legend">
+    A second round drawn from the Knock Knock field notes — covering diet, classification, scat, egg counts, gestation, fur/scale types, and skeleton details. Pick one answer per question; green = correct, red = incorrect.
+  </div>
+  <div class="controls">
+    <button class="primary" onclick="resetQuiz()">Reset Quiz</button>
+    <button onclick="revealAll()">Reveal All Answers</button>
+    <span class="progress" id="progress">0 of 90 answered</span>
+  </div>
+  <div id="quiz"></div>
+  <div class="scorecard">
+    <div>
+      <div class="label">Your score</div>
+      <div class="value"><span id="score">0</span> / 90</div>
+    </div>
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</button>
+  </div>
+</main>
+
+<script>
+const stations = [
+ { n:1, qs:[
+   {t:"Whose tracks are these?", img:"quiz_images/image2.png", type:"Tracks",
+    opts:["Mountain Goat", "American Bison", "Caribou", "Musk Ox"], ans:1,
+    why:"Two large cloven hooves ~5–6\" long with no dewclaws — classic Bison print."},
+   {t:"What does this animal mostly eat?", type:"Diet",
+    opts:["Grasses", "Carrion", "Fish and shellfish", "Tree bark"], ans:0,
+    why:"American Bison are herbivores that graze primarily on prairie grasses."},
+   {t:"How many calves does a Bison cow typically have at once?", type:"Reproduction",
+    opts:["Twins each spring", "A single calf in Apr–May", "A litter of 4–6", "8–12 in a clutch"], ans:1,
+    why:"Bison usually have one calf per year, born in April or May."}
+ ]},
+ { n:2, qs:[
+   {t:"Sea Otters belong to which class?", type:"Classification",
+    opts:["Mammalia", "Aves", "Reptilia", "Amphibia"], ans:0,
+    why:"Sea Otters are marine mammals (Mammalia)."},
+   {t:"What does a Sea Otter eat?", img:"quiz_images/image12.png", type:"Diet",
+    opts:["Kelp and seaweed", "Plankton", "Carrion", "Abalone, urchins, crabs, clams, and mussels"], ans:3,
+    why:"Sea Otters are carnivores that crack open shellfish using rocks."},
+   {t:"How much food does a Sea Otter eat each day to maintain its weight?", type:"Behavior",
+    opts:["50 lbs", "About 1 lb", "15–20 lbs", "Around 5 lbs"], ans:2,
+    why:"Sea Otters eat 15–20 lbs of food daily to fuel their high metabolism."}
+ ]},
+ { n:3, qs:[
+   {t:"Whose tracks are these?", img:"quiz_images/image4.png", type:"Tracks",
+    opts:["Caribou", "Musk Ox", "American Bison", "Mountain Goat"], ans:1,
+    why:"Heart-shaped cloven hooves ~4–5\" — Musk Ox prints."},
+   {t:"What does the Musk Ox eat in winter?", type:"Diet",
+    opts:["Lichens only", "Dried plants under the snow", "Small mammals", "Fish"], ans:1,
+    why:"Musk Oxen dig through snow to find dried grasses, willows, and lichens in winter."},
+   {t:"What category of feces does a Musk Ox produce?", type:"Field Sign",
+    opts:["Pellets similar to deer but larger", "Loose carnivore tube", "Splat with white uric acid", "A round 'plop' with grass"], ans:0,
+    why:"Musk Oxen produce pellet-shaped scat — similar to deer pellets but larger."}
+ ]},
+ { n:4, qs:[
+   {t:"How long do Eastern Box Turtles typically live?", type:"Behavior",
+    opts:["About 5 years", "About 100 years", "About 50 years", "Up to 15 years"], ans:2,
+    why:"Box Turtles can live 50+ years, often in the same small home range their whole life."},
+   {t:"What determines the sex of an Eastern Box Turtle hatchling?", type:"Reproduction",
+    opts:["Genetics like mammals", "Mother's diet", "Nest temperature during incubation", "The order eggs are laid"], ans:2,
+    why:"Sex is temperature-dependent — warmer nests produce more females."},
+   {t:"What does the Eastern Box Turtle eat?", type:"Diet",
+    opts:["Strictly plants", "Worms, plants, and fruits (omnivore)", "Only fish", "Only carrion"], ans:1,
+    why:"Box Turtles are omnivores — diet includes worms, fruits, mushrooms, and snails."}
+ ]},
+ { n:5, qs:[
+   {t:"What animal is shown here?", img:"quiz_images/image46.png", type:"Identification",
+    opts:["Juvenile Bald Eagle", "Adult Bald Eagle", "Red-Tailed Hawk", "California Condor"], ans:0,
+    why:"Mottled dark body with no white head yet — a juvenile Bald Eagle (takes ~5 years to get adult plumage)."},
+   {t:"Roughly how big is a Bald Eagle's wingspan?", type:"Anatomy",
+    opts:["About 2 feet", "About 12 feet", "About 9–10 feet", "About 5.9–7.5 feet"], ans:3,
+    why:"Bald Eagles have a 5.9–7.5 ft wingspan; condors are larger at 9–10 ft."},
+   {t:"What does a Bald Eagle mostly eat?", type:"Diet",
+    opts:["Insects", "Fish", "Fruit and seeds", "Carrion only"], ans:1,
+    why:"Bald Eagles are carnivores that primarily eat fish."}
+ ]},
+ { n:6, qs:[
+   {t:"What are Porcupine quills?", type:"Anatomy",
+    opts:["Modified scales", "A type of feather", "Specialized stiff guard hairs", "Bone outgrowths from the spine"], ans:2,
+    why:"Quills are a specialized type of stiff guard hair used for defense."},
+   {t:"Whose tracks are these (in snow)?", img:"quiz_images/image17.png", type:"Tracks",
+    opts:["North American Porcupine", "Gray Wolf", "Canada Lynx", "American Marten"], ans:0,
+    why:"Wide drag-like trough with a tail-mark down the middle — Porcupine in snow."},
+   {t:"What do baby porcupines do shortly after birth?", type:"Reproduction",
+    opts:["They start digging burrows", "They stay blind for weeks", "They float on their mother's chest", "Their soft quills harden in a few hours"], ans:3,
+    why:"Newborns are born with soft quills that harden within hours."}
+ ]},
+ { n:7, qs:[
+   {t:"What percentage of a Great Horned Owl's diet is small mammals?", type:"Diet",
+    opts:["About 90%", "About 50%", "About 10%", "100%"], ans:0,
+    why:"About 90% of their diet is small mammals; the rest is small birds."},
+   {t:"In which months do Great Horned Owls usually lay eggs?", type:"Reproduction",
+    opts:["October–November", "April–May", "July–August", "January–February"], ans:3,
+    why:"Great Horned Owls are early nesters — eggs are typically laid in Jan/Feb."},
+   {t:"Roughly how much do a Great Horned Owl's bones weigh?", type:"Anatomy",
+    opts:["About half the body weight", "30–40% of body weight", "About the same as feathers", "Only 7–9% of body weight"], ans:3,
+    why:"Their bones weigh only 7–9% of body weight — typical for flying birds."}
+ ]},
+ { n:8, qs:[
+   {t:"What animal is shown here?", img:"quiz_images/image55.png", type:"Identification",
+    opts:["Common Loon", "Mallard Duck", "American Coot", "Pied-Billed Grebe"], ans:2,
+    why:"Slate-black body, ivory white bill, and lobed feet — the American Coot."},
+   {t:"How many eggs does an American Coot lay?", type:"Reproduction",
+    opts:["1 egg", "8–12 eggs", "3–7 eggs", "2 eggs"], ans:1,
+    why:"Coots lay 8–12 eggs in April–July, incubated for 23–25 days."},
+   {t:"What does the American Coot mostly eat?", type:"Diet",
+    opts:["Mostly fish", "Mostly plants, with some insects or snails", "Carrion", "Small mammals"], ans:1,
+    why:"Coots are mostly herbivorous but will eat some insects or snails."}
+ ]},
+ { n:9, qs:[
+   {t:"How many vertebrae are in a Snapping Turtle's powerful tail/body region?", type:"Anatomy",
+    opts:["Over 50 (similar to alligator)", "About 10", "Over 20", "A few"], ans:0,
+    why:"Many flexible vertebrae give the tail its strength (alligator tails have 50+; snappers are similar reptiles)."},
+   {t:"What's a key field sign of a Snapping Turtle on land?", img:"quiz_images/image26.png", type:"Tracks",
+    opts:["Tracks with no claws and small dots", "Webbed bird-style prints", "Parallel tracks with a tail drag down the middle", "A long thin S-shaped slither"], ans:2,
+    why:"Snapping Turtles drag their tail — leaving a center groove between footprints."},
+   {t:"What does a Snapping Turtle eat?", type:"Diet",
+    opts:["Only insects", "Strictly fish", "Plants, insects, worms, fish, frogs, and small mammals", "Only carrion"], ans:2,
+    why:"Snappers are true omnivores and opportunists."}
+ ]},
+ { n:10, qs:[
+   {t:"What animal is shown here?", img:"quiz_images/image9.png", type:"Identification",
+    opts:["River Otter", "American Marten", "American Beaver", "North American Porcupine"], ans:2,
+    why:"Stocky body, broad paddle tail (just visible), chisel teeth — the American Beaver."},
+   {t:"What does the American Beaver eat?", type:"Diet",
+    opts:["Fish and frogs", "Grass", "Bark and twigs from trees", "Small mammals"], ans:2,
+    why:"Beavers are herbivores that feed mostly on bark and twigs."},
+   {t:"How many kits does a beaver typically have?", type:"Reproduction",
+    opts:["Only 1 every other year", "12 in a single clutch", "20 like reptiles", "1–4 babies in April–June"], ans:3,
+    why:"Beavers have 1–4 kits per litter in spring."}
+ ]},
+ { n:11, qs:[
+   {t:"How does the sex of American Alligator hatchlings get determined?", type:"Reproduction",
+    opts:["Genetic chromosomes like mammals", "Mother's age", "Nest temperature during incubation", "Random chance"], ans:2,
+    why:"Like many reptiles, alligator sex is temperature-dependent during incubation."},
+   {t:"How long can an American Alligator grow?", type:"Anatomy",
+    opts:["1–2 ft", "6–14 ft", "20–30 ft", "About 4 ft"], ans:1,
+    why:"American Alligators average 6–14 ft from snout to tail tip."},
+   {t:"What kind of scales does an alligator have on its back?", type:"Anatomy",
+    opts:["Hard armored scutes", "Soft skin only", "Feathers", "Smooth keeled scales"], ans:0,
+    why:"The dorsal side is covered in hard, thick scutes; the underbelly is softer."}
+ ]},
+ { n:12, qs:[
+   {t:"How many bones are in an American Bison's skeleton?", type:"Anatomy",
+    opts:["About 50", "About 100", "Over 500", "218 to 248"], ans:3,
+    why:"Bison skeletons have 218–248 bones, with a massive skull and heavy horns."},
+   {t:"What does Bison scat look like?", type:"Field Sign",
+    opts:["Hard jelly-bean pellets", "A large round 'plop' (like cow poop) with grass", "Carnivore tubes with bone", "White uric acid splat"], ans:1,
+    why:"Bison drop large cow-pie-like patties with visible grass."},
+   {t:"What's another common name for the American Bison?", type:"Identification",
+    opts:["Buffalo", "Auroch", "Yak", "Wapiti"], ans:0,
+    why:"In North America, Bison are commonly (if technically inaccurately) called Buffalo."}
+ ]},
+ { n:13, qs:[
+   {t:"How do Mountain Goat horns differ from 'true' goat horns?", type:"Anatomy",
+    opts:["They are lighter, thinner, curvier, and black", "They are made of cartilage", "They are spiral", "They are shed each year"], ans:0,
+    why:"Mountain Goat horns are lighter, thinner, curvier, and black compared to true goats."},
+   {t:"Whose tracks are these (heart-shaped cloven prints)?", img:"quiz_images/image7.png", type:"Tracks",
+    opts:["Mountain Goat", "Musk Ox", "Caribou", "American Bison"], ans:2,
+    why:"Wide splayed cloven hooves with dewclaws — Caribou tracks (their hooves spread for snow)."},
+   {t:"When do Mountain Goats give birth?", type:"Reproduction",
+    opts:["January–February", "Year-round", "September–October", "May–June"], ans:3,
+    why:"Mountain Goats kid in May/June after winter snowmelt."}
+ ]},
+ { n:14, qs:[
+   {t:"What sound does a Caribou make to signal dominance while walking?", type:"Behavior",
+    opts:["A snort", "A bugle call", "A clicking sound from the knees", "A grunt"], ans:2,
+    why:"Caribou knees audibly click as they walk — used for dominance display."},
+   {t:"What is another name for the Caribou?", type:"Identification",
+    opts:["Pronghorn", "Elk", "Moose", "Reindeer"], ans:3,
+    why:"Caribou are called Reindeer in Eurasia — same species."},
+   {t:"What does Caribou scat look like?", type:"Field Sign",
+    opts:["A loose pile", "Hard pellets like jelly beans", "Long carnivore tubes", "White splatter"], ans:1,
+    why:"Caribou drop hard, oval pellets resembling jelly beans."}
+ ]},
+ { n:15, qs:[
+   {t:"What is the American Marten's diet?", type:"Diet",
+    opts:["Strict herbivore", "Strict carnivore — only large mammals", "Only fish", "Opportunistic omnivore — small mammals, birds, snails, berries"], ans:3,
+    why:"Martens are opportunistic omnivores, eating small mammals, birds, insects, and berries."},
+   {t:"How wide are American Marten footprints?", type:"Tracks",
+    opts:["About 5 inches wide", "Less than 2.5 inches wide", "About 8 inches wide", "Less than 1 inch"], ans:1,
+    why:"Marten tracks are under 2.5\" wide with 5 toes."},
+   {t:"What family is the American Marten part of?", type:"Classification",
+    opts:["Felidae (cats)", "Canidae (dogs)", "Mustelidae (weasels, otters, wolverines)", "Mephitidae (skunks)"], ans:2,
+    why:"Martens are mustelids — relatives of weasels, otters, and wolverines."}
+ ]},
+ { n:16, qs:[
+   {t:"What animal made this track?", img:"quiz_images/image22.png", type:"Tracks",
+    opts:["Canada Lynx", "Gray Wolf", "American Marten", "Sea Otter"], ans:1,
+    why:"Large, ~5\" canid print WITH visible claw marks — Gray Wolf (lynx tracks show no claws)."},
+   {t:"How big is an adult male Gray Wolf?", type:"Anatomy",
+    opts:["200+ lbs", "20–40 lbs", "70–145 lbs", "Under 30 lbs"], ans:2,
+    why:"Male Gray Wolves weigh 70–145 lbs; females 50–100 lbs."},
+   {t:"How many pups does a wolf pack typically have?", type:"Reproduction",
+    opts:["1 pup", "20 like reptiles", "12+ pups", "4–6 pups in April/May"], ans:3,
+    why:"Wolves have 4–6 pups per litter in April/May, raised by the whole pack."}
+ ]},
+ { n:17, qs:[
+   {t:"Why don't Canada Lynx tracks show claws?", type:"Tracks",
+    opts:["They have no claws", "Their claws are retractable like other cats", "They walk on tiptoe", "Their claws are too small"], ans:1,
+    why:"Lynx are felines — like all cats, they retract their claws while walking."},
+   {t:"What does the Canada Lynx eat?", type:"Diet",
+    opts:["Mostly berries", "Mostly fish", "Mostly hares", "Carrion only"], ans:2,
+    why:"Lynx are specialists on snowshoe hares — populations rise and fall together."},
+   {t:"How many young does a Canada Lynx typically have?", type:"Reproduction",
+    opts:["1 every other year", "20+", "10–12", "1–5 in April or May"], ans:3,
+    why:"Lynx have 1–5 kittens in April/May."}
+ ]},
+ { n:18, qs:[
+   {t:"What does a Texas Horned Lizard mostly eat?", type:"Diet",
+    opts:["Small fish", "Ants", "Plants", "Other lizards"], ans:1,
+    why:"Texas Horned Lizards specialize on ants, especially harvester ants."},
+   {t:"How many eggs does a Texas Horned Lizard typically lay?", type:"Reproduction",
+    opts:["1", "2", "14–37+", "100–200"], ans:2,
+    why:"They lay 14–37+ eggs in underground burrows from April–June."},
+   {t:"What are the 'horns' on a Texas Horned Lizard made of?", type:"Anatomy",
+    opts:["Hardened skin", "Specialized outgrowths of true bone capped with keratin", "Modified teeth", "Antler material"], ans:1,
+    why:"The horns are true bone outgrowths from the skull, capped with keratin."}
+ ]},
+ { n:19, qs:[
+   {t:"What's notable about Gila Monster tracks?", img:"quiz_images/image31.png", type:"Tracks",
+    opts:["Webbed prints", "Bird-like talon marks", "Hoof crescents", "Drag marks from the tail"], ans:3,
+    why:"Gila Monsters drag their heavy tail, leaving a center mark in the trackway."},
+   {t:"What makes the Gila Monster unusual among North American lizards?", type:"Anatomy",
+    opts:["It can fly", "It is the only venomous lizard in North America", "It changes color", "It lays no eggs"], ans:1,
+    why:"Gila Monsters are the only venomous lizards native to the United States."},
+   {t:"How long does a Gila Monster egg incubate?", type:"Reproduction",
+    opts:["About 120–150 days", "30 days", "About 14 days", "About 1 year"], ans:0,
+    why:"Gila Monster eggs incubate 120–150 days, hatching in spring."}
+ ]},
+ { n:20, qs:[
+   {t:"How does the Corn Snake kill its prey?", type:"Behavior",
+    opts:["Venomous bite", "Spitting venom", "Drowning", "Constriction"], ans:3,
+    why:"Corn Snakes are constrictors — they squeeze rodents and small birds."},
+   {t:"How many eggs do Corn Snakes lay?", type:"Reproduction",
+    opts:["1–2", "Single live young", "100+", "12–24"], ans:3,
+    why:"Corn Snakes lay 12–24 eggs in spring; they hatch in about 65 days."},
+   {t:"What habitat does the Corn Snake prefer?", type:"Habitat",
+    opts:["Open ocean", "Grasslands", "Arctic tundra", "Alpine cliffs"], ans:1,
+    why:"Per the field notes, Corn Snakes are listed in the Grasslands ecosystem."}
+ ]},
+ { n:21, qs:[
+   {t:"What's unusual about Common Garter Snake reproduction?", type:"Reproduction",
+    opts:["They are ovoviviparous — they bear live young", "They lay 100+ eggs", "They lay one egg per year", "They reproduce by budding"], ans:0,
+    why:"Unlike most reptiles, Garter Snakes are ovoviviparous and bear live young."},
+   {t:"What kind of scales does the Common Garter Snake have?", type:"Anatomy",
+    opts:["Each scale has a small central ridge (keeled)", "Smooth scales", "Armored scutes", "No scales — smooth skin"], ans:0,
+    why:"Garter Snake scales are keeled — each has a small central ridge."},
+   {t:"What does a Common Garter Snake eat?", type:"Diet",
+    opts:["Plants", "Only insects", "Any small animal it can catch", "Only fish"], ans:2,
+    why:"Garter Snakes are carnivores that eat any small animal they can catch — frogs, worms, minnows."}
+ ]},
+ { n:22, qs:[
+   {t:"How many eggs does an American Bullfrog lay at a time?", type:"Reproduction",
+    opts:["1–2", "10–50", "About 300", "10,000–20,000"], ans:3,
+    why:"Bullfrog females lay 10,000–20,000 eggs at a time, hatching in 3–5 days."},
+   {t:"What is the American Bullfrog's diet?", type:"Diet",
+    opts:["Only mosquitoes", "Plants only", "Only algae", "Insects, small fish, and small reptiles"], ans:3,
+    why:"Bullfrogs are carnivores that eat insects, small fish, and small reptiles."},
+   {t:"What feature is typical of amphibian tracks?", type:"Tracks",
+    opts:["Hooves", "Three-toed bird prints", "Tail drag with no feet", "Thin toes, often with webbing visible"], ans:3,
+    why:"Amphibian tracks generally have thin toes and visible webbing between them."}
+ ]},
+ { n:23, qs:[
+   {t:"What does a Tiger Salamander eat?", type:"Diet",
+    opts:["Plants only", "Worms, insects, and snails", "Algae", "Small fish"], ans:1,
+    why:"Tiger Salamanders are carnivores that eat worms, insects, and snails."},
+   {t:"What is the Tiger Salamander notable for?", type:"Identification",
+    opts:["Largest species of mole salamander", "Smallest salamander species", "The only venomous salamander", "The only flying amphibian"], ans:0,
+    why:"Tiger Salamanders are the largest mole salamanders in North America."},
+   {t:"How many eggs does a Tiger Salamander lay?", type:"Reproduction",
+    opts:["1", "20", "Only live young", "100–1000"], ans:3,
+    why:"They lay 100–1000 eggs in water in March/April, hatching in 2–6 weeks."}
+ ]},
+ { n:24, qs:[
+   {t:"What's unusual about an Axolotl's skeleton?", type:"Anatomy",
+    opts:["It has scutes", "It has hollow flight bones", "It's made mostly of cartilage rather than hard bone", "It has 200+ ribs"], ans:2,
+    why:"Axolotls retain a mostly cartilaginous skeleton throughout life (they stay juvenile)."},
+   {t:"What are the feathery 'branches' behind an Axolotl's head?", img:"quiz_images/image41.png", type:"Anatomy",
+    opts:["Fur", "Antennae", "Ears", "External gills"], ans:3,
+    why:"Those feathery branches are external gills — Axolotls keep them as adults."},
+   {t:"Where is the Axolotl found in the wild?", type:"Habitat",
+    opts:["The Great Lakes", "Lake Xochimilco system in southern Mexico City", "The Amazon", "The Mississippi"], ans:1,
+    why:"Wild Axolotls live only in the Xochimilco Lake system near Mexico City."}
+ ]},
+ { n:25, qs:[
+   {t:"What does the Red-Tailed Hawk eat?", type:"Diet",
+    opts:["Squirrels, hares, and rodents", "Fish", "Carrion only", "Seeds and fruit"], ans:0,
+    why:"Red-Tailed Hawks are carnivores that mostly take small mammals."},
+   {t:"How many eggs does a Red-Tailed Hawk typically lay?", type:"Reproduction",
+    opts:["15–20", "8–12", "1–5", "Just 1"], ans:2,
+    why:"Red-Tailed Hawks lay 1–5 white eggs in March/April."},
+   {t:"What's notable about a Red-Tailed Hawk's bones?", type:"Anatomy",
+    opts:["They are made of cartilage", "They are extremely heavy", "They are hollow, often with internal air sacks connected to the lungs", "They are fused into one piece"], ans:2,
+    why:"Light, hollow bones with air sacks help the hawk fly efficiently."}
+ ]},
+ { n:26, qs:[
+   {t:"How many cervical (neck) vertebrae does a Great Blue Heron have?", type:"Anatomy",
+    opts:["20 to 21", "7 like mammals", "About 50", "About 100"], ans:0,
+    why:"Great Blue Herons have 20–21 neck vertebrae — letting them strike fish lightning-fast."},
+   {t:"How does a Great Blue Heron catch fish?", img:"quiz_images/image56.png", type:"Behavior",
+    opts:["By spearing with its dagger-like beak", "By diving from cliffs", "By filter feeding", "By scavenging"], ans:0,
+    why:"Herons stand still and spear fish with their pointed beaks."},
+   {t:"How many eggs does a Great Blue Heron lay?", type:"Reproduction",
+    opts:["1 egg", "2–6 pale blue eggs", "20+ eggs", "A single brown egg"], ans:1,
+    why:"They lay 2–6 pale blue eggs in March/April in tree-top rookeries."}
+ ]},
+ { n:27, qs:[
+   {t:"What gives a Blue Jay its blue color?", type:"Anatomy",
+    opts:["Blue pigment", "A blue dye from food", "Scattering of light, not pigment", "Reflected sky color"], ans:2,
+    why:"Blue Jay feathers contain no blue pigment — color comes from light scattering."},
+   {t:"What does the Blue Jay eat?", type:"Diet",
+    opts:["Acorns, nuts, seeds, and insects", "Only fish", "Only insects", "Plants only"], ans:0,
+    why:"Blue Jays are omnivores favoring acorns, nuts, seeds, and insects."},
+   {t:"How many eggs does a Blue Jay lay per clutch?", type:"Reproduction",
+    opts:["1", "One egg per year", "15–20", "3–7 pale blue or brown eggs"], ans:3,
+    why:"Blue Jays lay 3–7 eggs from March–July, incubated for about 18 days."}
+ ]},
+ { n:28, qs:[
+   {t:"What color are an American Crow's eggs?", type:"Reproduction",
+    opts:["Pure white", "Bright orange", "Blue/green with brown splotches", "Pink"], ans:2,
+    why:"Crow eggs are blue/green with brown splotches; 3–7 laid May–June."},
+   {t:"Whose tracks are these?", img:"quiz_images/image64.png", type:"Tracks",
+    opts:["American Crow", "American Coot", "Mourning Dove", "Bald Eagle"], ans:0,
+    why:"Anisodactyl print — three forward toes, one back — thin perching-bird foot. Crow."},
+   {t:"What's unusual about a crow's beak?", type:"Anatomy",
+    opts:["It is hollow and clear", "It has small teeth", "It can change color", "The upper jaw can move independently"], ans:3,
+    why:"Crows can move their upper jaw independently — useful for prying things open."}
+ ]},
+ { n:29, qs:[
+   {t:"How many eggs does a Mourning Dove lay per nest?", type:"Reproduction",
+    opts:["Always exactly 2 white eggs", "Always 1", "8–12", "About 20"], ans:0,
+    why:"Mourning Doves almost always lay exactly 2 white eggs per clutch."},
+   {t:"What does the Mourning Dove eat?", type:"Diet",
+    opts:["Almost exclusively seeds", "Insects only", "Fish", "Small mammals"], ans:0,
+    why:"Mourning Doves are herbivores that eat almost exclusively seeds."},
+   {t:"How many times a year can a Mourning Dove nest?", type:"Reproduction",
+    opts:["Once", "Twice", "Only every other year", "Up to six times"], ans:3,
+    why:"Mourning Doves can lay up to 6 clutches a year — extremely prolific."}
+ ]},
+ { n:30, qs:[
+   {t:"How can you tell a male Northern Cardinal from a female?", img:"quiz_images/image66.png", type:"Identification",
+    opts:["Only males have crests", "Males are larger", "Males are red, females are brown with red tint", "Females have blue feathers"], ans:2,
+    why:"Males are bright red; females are warm brown with a red tint."},
+   {t:"Does the Northern Cardinal migrate?", type:"Behavior",
+    opts:["No, it does not migrate", "Yes, to South America", "Yes, in winter only", "Only juveniles migrate"], ans:0,
+    why:"Cardinals are non-migratory and stay in their territory year-round."},
+   {t:"What does a Northern Cardinal eat?", type:"Diet",
+    opts:["Only seeds", "Fruits, seeds, and insects", "Only insects", "Only nectar"], ans:1,
+    why:"Cardinals are omnivores — fruits, seeds, and insects."}
+ ]}
+];
+
+let answered = new Set();
+let correct = 0;
+const quizEl = document.getElementById('quiz');
+
+function render() {
+  quizEl.innerHTML = '';
+  stations.forEach((st, si) => {
+    const div = document.createElement('section');
+    div.className = 'station';
+    div.innerHTML = `<h2>Station ${st.n}</h2>`;
+    st.qs.forEach((q, qi) => {
+      const qid = `q-${si}-${qi}`;
+      const imgHtml = q.img ? `<img class="qimg" src="${q.img}" alt="quiz image" onerror="this.style.display='none'">` : '';
+      const optsHtml = q.opts.map((o, oi) => `
+        <label class="option" id="${qid}-opt-${oi}">
+          <input type="radio" name="${qid}" value="${oi}" onchange="answer(${si},${qi},${oi})">
+          <span>${String.fromCharCode(97+oi)}. ${o}</span>
+        </label>`).join('');
+      div.innerHTML += `
+        <div class="question" id="${qid}">
+          <div class="qtype">Question ${qi+1} · ${q.type}</div>
+          <div class="qtext">${q.t}</div>
+          ${imgHtml}
+          <div class="options">${optsHtml}</div>
+          <div class="feedback" id="${qid}-fb"></div>
+        </div>`;
+    });
+    quizEl.appendChild(div);
+  });
+  updateProgress();
+}
+
+function answer(si, qi, oi) {
+  const key = `${si}-${qi}`;
+  if (answered.has(key)) return;
+  answered.add(key);
+  const q = stations[si].qs[qi];
+  const qid = `q-${si}-${qi}`;
+  const fb = document.getElementById(`${qid}-fb`);
+  document.getElementsByName(qid).forEach(r => r.disabled = true);
+  document.getElementById(`${qid}-opt-${q.ans}`).classList.add('correct');
+  if (oi === q.ans) {
+    correct++;
+    fb.textContent = '✓ Correct. ' + q.why;
+    fb.style.color = 'var(--good)';
+  } else {
+    document.getElementById(`${qid}-opt-${oi}`).classList.add('wrong');
+    fb.textContent = '✗ ' + q.why;
+    fb.style.color = 'var(--bad)';
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  document.getElementById('score').textContent = correct;
+  document.getElementById('progress').textContent = `${answered.size} of 90 answered`;
+}
+
+function resetQuiz() {
+  answered = new Set();
+  correct = 0;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function revealAll() {
+  stations.forEach((st, si) => {
+    st.qs.forEach((q, qi) => {
+      const key = `${si}-${qi}`;
+      if (answered.has(key)) return;
+      answered.add(key);
+      const qid = `q-${si}-${qi}`;
+      document.getElementsByName(qid).forEach(r => r.disabled = true);
+      document.getElementById(`${qid}-opt-${q.ans}`).classList.add('correct');
+      const fb = document.getElementById(`${qid}-fb`);
+      fb.textContent = '✓ ' + q.why;
+      fb.style.color = 'var(--good)';
+    });
+  });
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>

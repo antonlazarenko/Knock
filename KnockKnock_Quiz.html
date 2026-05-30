@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Knock Knock — Who's There? Animal Quiz</title>
+<style>
+  :root {
+    --bg: #f7f5ef;
+    --card: #ffffff;
+    --ink: #222;
+    --muted: #6a6a6a;
+    --accent: #c0392b;
+    --accent-soft: #fbe9e7;
+    --good: #1f8b4c;
+    --good-soft: #e6f4ea;
+    --bad: #b00020;
+    --bad-soft: #fdecea;
+    --border: #e3ddd1;
+    --shadow: 0 6px 18px rgba(0,0,0,.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  header h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .2px; }
+  header p { margin: 0; opacity: .92; font-size: 14px; }
+  main { max-width: 880px; margin: 24px auto; padding: 0 16px 80px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; margin-bottom: 14px;
+  }
+  .controls button {
+    background: #fff; border: 1px solid var(--border); color: var(--ink);
+    padding: 8px 14px; border-radius: 8px; font-size: 14px; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .controls button:hover { background: #f1ece0; }
+  .controls .primary {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .controls .primary:hover { background: #a4291c; }
+  .progress { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .station {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 22px 14px;
+    margin-bottom: 22px; box-shadow: var(--shadow);
+  }
+  .station h2 { color: var(--accent); margin: 0 0 14px; font-size: 19px; }
+  .question { margin: 18px 0 6px; }
+  .qimg {
+    max-width: 100%; max-height: 280px;
+    border-radius: 10px; border: 1px solid var(--border);
+    display: block; margin: 8px 0;
+  }
+  .question .qtext { font-weight: 600; margin-bottom: 8px; }
+  .question .qtype {
+    display: inline-block; font-size: 11px; color: var(--muted);
+    background: #f1ece0; padding: 2px 8px; border-radius: 999px;
+    margin-bottom: 6px; letter-spacing: .5px; text-transform: uppercase;
+  }
+  .options { display: grid; gap: 8px; margin: 8px 0 0; }
+  .option {
+    display: block; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    cursor: pointer; background: #fff;
+    transition: all .15s ease; font-size: 14.5px;
+  }
+  .option:hover { background: #faf6ec; }
+  .option input { margin-right: 8px; }
+  .option.correct {
+    background: var(--good-soft); border-color: var(--good);
+    color: var(--good); font-weight: 600;
+  }
+  .option.wrong {
+    background: var(--bad-soft); border-color: var(--bad); color: var(--bad);
+  }
+  .feedback {
+    margin-top: 8px; font-size: 13px; color: var(--muted);
+    font-style: italic; min-height: 18px;
+  }
+  .scorecard {
+    position: sticky; bottom: 16px; background: #fff;
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 18px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 12px; margin-top: 20px;
+  }
+  .scorecard .label { font-size: 13px; color: var(--muted); }
+  .scorecard .value { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .scorecard button {
+    margin-left: auto; background: var(--accent); color: #fff;
+    border: none; padding: 8px 14px; border-radius: 8px;
+    cursor: pointer; font-size: 14px;
+  }
+  .scorecard button:hover { background: #a4291c; }
+  .legend {
+    background: var(--accent-soft); padding: 10px 14px;
+    border-radius: 10px; font-size: 13px; color: #5a1e16; margin-bottom: 16px;
+  }
+  @media (max-width: 600px) {
+    header h1 { font-size: 19px; }
+    .station { padding: 16px; }
+    .qimg { max-height: 220px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Knock Knock — Who's There? Animal Quiz</h1>
+  <p>30 stations · 90 questions · Identification, Habitat, Tracks, Reproduction, Adaptations & Behavior</p>
+</header>
+
+<main>
+  <div class="legend">
+    Choose one answer per question. The card turns <b style="color:#1f8b4c">green</b> for correct, <b style="color:#b00020">red</b> for incorrect, with a short explanation. Your score updates live at the bottom.
+  </div>
+  <div class="controls">
+    <button class="primary" onclick="resetQuiz()">Reset Quiz</button>
+    <button onclick="revealAll()">Reveal All Answers</button>
+    <span class="progress" id="progress">0 of 90 answered</span>
+  </div>
+  <div id="quiz"></div>
+  <div class="scorecard">
+    <div>
+      <div class="label">Your score</div>
+      <div class="value"><span id="score">0</span> / 90</div>
+    </div>
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</button>
+  </div>
+</main>
+
+<script>
+// Each question: t (text), type, opts (4 options), ans (index 0-3 of correct), why (explanation), img (optional image path)
+const stations = [
+ { n:1, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image1.png", type:"Identification",
+    opts:["Musk Ox","Caribou","American Bison","Mountain Goat"], ans:2,
+    why:"The shoulder hump, shaggy forequarters, and short curved horns identify the American Bison."},
+   {t:"What habitat is this animal most associated with?", type:"Habitat",
+    opts:["Kelp forests","Great Plains grasslands and prairies","Arctic tundra","Eastern deciduous forest"], ans:1,
+    why:"Bison once roamed the Great Plains by the millions; today they graze grasslands and meadows."},
+   {t:"What tracks does this animal typically leave?", type:"Tracks",
+    opts:["Webbed footprints","Lobed bird-toe prints","Five-toed mammal prints with claws","Cloven hoof prints, heart-shaped, ~5–6 inches"], ans:3,
+    why:"Bison leave large cloven hoof prints, similar to but bigger than cattle."}
+ ]},
+ { n:2, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image11.png", type:"Identification",
+    opts:["River Otter","Sea Otter","American Marten","American Beaver"], ans:1,
+    why:"Stout body, webbed hind flippers, and dense fur — this is a Sea Otter."},
+   {t:"How does this animal stay warm in cold water?", type:"Adaptation",
+    opts:["Dense fur that traps air","Thick blubber under the skin","A hard shell","Large wings for soaring"], ans:0,
+    why:"Sea otters lack blubber. Their fur (up to 1 million hairs per sq inch) traps air for insulation."},
+   {t:"What tool-related behavior is this animal known for?", type:"Behavior",
+    opts:["Using sticks to build a nest","Using horns to dig burrows","Using a rock to crack shells","Using its beak to tear cactus"], ans:2,
+    why:"Sea otters store a favorite rock in a loose skin pouch and use it to crack open shellfish."}
+ ]},
+ { n:3, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image3.png", type:"Identification",
+    opts:["American Bison","Caribou","Mountain Goat","Musk Ox"], ans:3,
+    why:"Shaggy two-layered coat with curved horns meeting at a thick boss — Musk Ox."},
+   {t:"Which animal has a two-layered coat with long guard hairs and dense underwool called qiviut?", type:"Identification",
+    opts:["Sea Otter","Musk Ox","California Condor","Eastern Box Turtle"], ans:1,
+    why:"Qiviut is the warmth-trapping underwool of the Musk Ox, eight times warmer than sheep's wool."},
+   {t:"What is usually born at one time after an 8–9 month gestation?", type:"Reproduction",
+    opts:["Twin hatchlings","A clutch of eggs","A litter of 4–6 pups","A single calf"], ans:3,
+    why:"Musk Oxen give live birth to a single calf — sheltered in the center of the protective herd."}
+ ]},
+ { n:4, qs:[
+   {t:"Which small terrestrial turtle has a hinged plastron that fully closes like a box?", type:"Identification",
+    opts:["Snapping Turtle","Gila Monster","Eastern Box Turtle","American Alligator"], ans:2,
+    why:"The Box Turtle's hinged lower shell seals it inside completely when threatened."},
+   {t:"What habitat does this animal prefer?", type:"Habitat",
+    opts:["Moist deciduous forests with leaf litter","Arctic tundra","Mountain cliffs","Open ocean"], ans:0,
+    why:"Box Turtles need moist eastern US forests with cover, logs, and shallow water."},
+   {t:"How many eggs does a female typically lay?", type:"Reproduction",
+    opts:["A single egg","15–80 eggs","100–200 eggs","3–8 eggs"], ans:3,
+    why:"Females dig a flask-shaped nest and lay 3–8 leathery eggs in late spring."}
+ ]},
+ { n:5, qs:[
+   {t:"What bird is shown in this image?", img:"quiz_images/image45.png", type:"Identification",
+    opts:["Red-Tailed Hawk","Great Blue Heron","Bald Eagle","California Condor"], ans:2,
+    why:"White head, yellow hooked beak, and dark body — the adult Bald Eagle."},
+   {t:"About how many eggs does this bird typically lay between February and March?", type:"Reproduction",
+    opts:["15–20","10–12","5–7","1–3"], ans:3,
+    why:"Bald Eagles lay 1–3 eggs per clutch in their massive stick nests."},
+   {t:"What habitat is this bird most commonly associated with?", type:"Habitat",
+    opts:["Arctic tundra","Dry desert flats","Mature forests and wetlands near large bodies of water","Rocky alpine cliffs only"], ans:2,
+    why:"Eagles nest in tall trees near lakes, rivers, and coasts where they can fish."}
+ ]},
+ { n:6, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image14.png", type:"Identification",
+    opts:["American Marten","American Beaver","North American Porcupine","Sea Otter"], ans:2,
+    why:"A slow-moving, quill-covered rodent — the North American Porcupine."},
+   {t:"Which feature would best help identify this animal?", type:"Adaptation",
+    opts:["Over 30,000 defensive quills","Lobed toes","Webbed flippers","A hinged plastron"], ans:0,
+    why:"Porcupines carry 30,000+ modified hairs (quills) as defense."},
+   {t:"Where is this animal most likely to live?", type:"Habitat",
+    opts:["Open ocean kelp forest","Forest/Woodland","Coastal marsh only","Hot desert dunes"], ans:1,
+    why:"Porcupines live in forests across North America, often denning in trees or rocky crevices."}
+ ]},
+ { n:7, qs:[
+   {t:"What bird is shown in this image?", img:"quiz_images/image51.png", type:"Identification",
+    opts:["Red-Tailed Hawk","American Crow","Great Horned Owl","Bald Eagle"], ans:2,
+    why:"Prominent ear tufts and large yellow eyes — the Great Horned Owl."},
+   {t:"What special adaptation is this bird known for?", type:"Adaptation",
+    opts:["Webbed feet for diving","Silent flight and camouflage","Armor-like shell closure","A two-layered qiviut coat"], ans:1,
+    why:"Soft, fringed feathers muffle sound so owls can ambush prey silently."},
+   {t:"How many eggs does this bird usually lay?", type:"Reproduction",
+    opts:["8–12","15–20","Exactly 1","1–4"], ans:3,
+    why:"Owls typically lay 1–4 eggs, often in nests abandoned by other large birds."}
+ ]},
+ { n:8, qs:[
+   {t:"What bird is shown in this image?", img:"quiz_images/image55.png", type:"Identification",
+    opts:["Mallard Duck","American Coot","Great Blue Heron","Bald Eagle"], ans:1,
+    why:"Dark plumage, white bill, and lobed (not webbed) toes — the American Coot."},
+   {t:"What type of nest does this bird build?", type:"Reproduction",
+    opts:["Flask-shaped nest in soil","Nest in a desert burrow","Nest in a cliff crevice","Floating nest anchored to marsh plants"], ans:3,
+    why:"Coots build floating nests anchored to reeds, with a ramp for chicks."},
+   {t:"Where is this bird most likely to be found?", type:"Habitat",
+    opts:["High alpine cliffs above 10,000 ft","Freshwater lakes, ponds, marshes, and brackish wetlands","Dry rocky deserts","Open grassland far from water"], ans:1,
+    why:"Coots inhabit fresh and brackish wetlands across North America."}
+ ]},
+ { n:9, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image25.png", type:"Identification",
+    opts:["Eastern Box Turtle","Snapping Turtle","American Alligator","Gila Monster"], ans:1,
+    why:"Massive head, ragged shell, and powerful beak — a Snapping Turtle."},
+   {t:"How many eggs may a female lay in a nest?", type:"Reproduction",
+    opts:["3–8","100–200","15–80","1–4"], ans:2,
+    why:"Snapping Turtles dig shallow nests and lay 15–80 round eggs."},
+   {t:"What habitat does this animal prefer?", type:"Habitat",
+    opts:["Mountain cliffs","Open desert scrub","Arctic plains","Freshwater with slow water, muddy bottoms, and vegetation"], ans:3,
+    why:"Snappers prefer muddy, vegetated freshwater across North America."}
+ ]},
+ { n:10, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image9.png", type:"Identification",
+    opts:["American Beaver","Sea Otter","American Marten","North American Porcupine"], ans:0,
+    why:"Stocky body, paddle tail, and chisel teeth — the American Beaver."},
+   {t:"Which feature would help identify this animal's tracks?", type:"Tracks",
+    opts:["Webbed hind feet with 5 toes and a tail drag","Lobed toes","Crescent hooves","Bird tracks with blunt talons"], ans:0,
+    why:"Beaver tracks show 5-toed webbed hind feet and a wide tail drag."},
+   {t:"What kind of structure does this animal build as a den?", type:"Behavior",
+    opts:["Floating nest in marsh plants","Cliff cave with no nesting material","Rock ledge nursery","Dome-shaped lodge of sticks, mud, and rocks"], ans:3,
+    why:"Beaver lodges are mud-and-stick domes with underwater entrances."}
+ ]},
+ { n:11, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image36.png", type:"Identification",
+    opts:["Snapping Turtle","Gila Monster","American Alligator","Corn Snake"], ans:2,
+    why:"Wide U-shaped snout and armored body — the American Alligator."},
+   {t:"Which track pattern best matches this animal?", type:"Tracks",
+    opts:["Two crescent-shaped hooves","5-toed front feet, 4-toed webbed hind feet, and tail drag","Small clawed mammal tracks","Bird tracks with one rear toe"], ans:1,
+    why:"Alligator tracks show 5 front toes, 4 webbed back toes, and a sweeping tail drag."},
+   {t:"How many eggs does this animal usually lay in one clutch?", type:"Reproduction",
+    opts:["1–3","30–60","12–24","3–8"], ans:1,
+    why:"Female alligators lay 30–60 eggs in a vegetation mound that incubates them."}
+ ]},
+ { n:12, qs:[
+   {t:"Which large mammal has a shoulder hump, shaggy mane, and short curved horns?", type:"Identification",
+    opts:["Mountain Goat","Caribou","American Bison","Musk Ox"], ans:2,
+    why:"The Bison's massive shoulder hump and shaggy fore-quarters are unmistakable."},
+   {t:"What habitat is this animal most associated with?", type:"Habitat",
+    opts:["Eastern deciduous forest","Kelp forests","Arctic tundra","Great Plains grasslands and prairies"], ans:3,
+    why:"Bison once roamed the Great Plains by the millions; today they graze grasslands and meadows."},
+   {t:"How many calves does a female Bison typically have?", type:"Reproduction",
+    opts:["3–8","A single calf","A litter of 4–6","Twin calves"], ans:1,
+    why:"Bison cows give birth to a single calf each year after a ~9 month gestation."}
+ ]},
+ { n:13, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image5.png", type:"Identification",
+    opts:["Caribou","Mountain Goat","Musk Ox","American Bison"], ans:1,
+    why:"Shaggy white coat with short, sharp black horns — the Mountain Goat."},
+   {t:"What adaptation helps this animal climb near-vertical cliffs?", type:"Adaptation",
+    opts:["Webbed feet","Rubbery hoof pads with a hard outer rim","Quills","Lobed toes"], ans:1,
+    why:"Mountain Goats have flexible hoof pads with a hard rim for traction on rocks."},
+   {t:"Where is this animal most commonly found?", type:"Habitat",
+    opts:["Arctic tundra plains","Coastal marshes","Alpine cliffs and rocky slopes","Kelp forests"], ans:2,
+    why:"They live above the treeline in the Rocky Mountains and Cascades."}
+ ]},
+ { n:14, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image6.png", type:"Identification",
+    opts:["Caribou","Musk Ox","Mountain Goat","Gray Wolf"], ans:0,
+    why:"Large branched antlers and pale neck cape — the Caribou."},
+   {t:"What habitat is this animal most associated with?", type:"Habitat",
+    opts:["Arctic tundra and boreal forest","Kelp forests","Eastern deciduous forest","Hot desert"], ans:0,
+    why:"Caribou migrate across Arctic tundra and the northern boreal forest in massive herds."},
+   {t:"What is unique about this animal's antlers?", type:"Adaptation",
+    opts:["Both males and females grow antlers","Antlers never shed","Only juveniles have antlers","They are made of bone-like quills"], ans:0,
+    why:"Caribou are the only deer species where females also grow antlers."}
+ ]},
+ { n:15, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image18.png", type:"Identification",
+    opts:["Gray Wolf","Canada Lynx","American Marten","North American Porcupine"], ans:2,
+    why:"Long-bodied, golden-brown weasel relative in a tree — the American Marten."},
+   {t:"What does Marten scat look like?", type:"Tracks",
+    opts:["A pile of pellets","A dark coiled S-shaped squiggle","Round droppings with white uric acid","A puddle on land"], ans:1,
+    why:"Marten scat is a distinctive dark, coiled squiggle 80–120 mm long."},
+   {t:"Where does this animal live?", type:"Habitat",
+    opts:["Hot desert","Mature northern forests with tree hollows","Arctic open tundra","Coastal kelp beds"], ans:1,
+    why:"Martens den in tree hollows, crevices, and burrows in northern coniferous forests."}
+ ]},
+ { n:16, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image23.png", type:"Identification",
+    opts:["Coyote","Red Fox","Gray Wolf","Canada Lynx"], ans:2,
+    why:"Long-legged, long-snouted canid with grizzled coat — the Gray Wolf."},
+   {t:"What does Gray Wolf scat typically contain?", type:"Tracks",
+    opts:["White uric acid","Pellets of grass","Shell fragments","Hair, bone fragments, and a tapered end"], ans:3,
+    why:"Carnivore scat shows prey hair and bone, with a twisted tapered end."},
+   {t:"Where do Gray Wolves prefer to live?", type:"Habitat",
+    opts:["Hot desert dunes","Arctic ocean ice","Forests, tundra, and grasslands across the Northern Hemisphere","Kelp forests"], ans:2,
+    why:"Wolves adapt to many ecosystems but need large territories with prey."}
+ ]},
+ { n:17, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image21.png", type:"Identification",
+    opts:["Gray Wolf","Canada Lynx","Mountain Goat","American Marten"], ans:1,
+    why:"Black ear tufts, oversized 'snowshoe' paws — the Canada Lynx."},
+   {t:"Why don't this animal's tracks show claw marks?", type:"Tracks",
+    opts:["It has hooves","It walks on tiptoe pads only","It has retractable claws","It has webbed feet"], ans:2,
+    why:"Like other cats, Lynx retract their claws while walking."},
+   {t:"What is this animal's primary habitat?", type:"Habitat",
+    opts:["Cold northern boreal spruce-fir forests","Open desert","Tropical jungle","Arctic ice floes"], ans:0,
+    why:"Lynx live in boreal forests of Canada and Alaska, hunting snowshoe hares."}
+ ]},
+ { n:18, qs:[
+   {t:"Which spiky reptile is famous for squirting blood from its eyes when threatened?", type:"Identification",
+    opts:["Gila Monster","Texas Horned Lizard","Corn Snake","Common Garter Snake"], ans:1,
+    why:"The Texas Horned Lizard can rupture small eye blood vessels to spray predators."},
+   {t:"What does this animal eat?", type:"Behavior",
+    opts:["Small mammals","Fish and shellfish","Primarily harvester ants","Grass and lichens"], ans:2,
+    why:"Up to 70% of its diet is harvester ants."},
+   {t:"Where does this animal live?", type:"Habitat",
+    opts:["Boreal forest","Coastal kelp","Arctic tundra","Arid grasslands and desert in the southwest US"], ans:3,
+    why:"They inhabit dry, sandy or rocky areas across the southwestern US and Mexico."}
+ ]},
+ { n:19, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image29.png", type:"Identification",
+    opts:["Texas Horned Lizard","Eastern Box Turtle","Gila Monster","Corn Snake"], ans:2,
+    why:"Heavy-bodied, bead-skinned, pink-and-black lizard — the Gila Monster."},
+   {t:"What tracks does this animal leave?", type:"Tracks",
+    opts:["Three-toed bird tracks","Cloven hooves","Webbed footprints","Broad flat prints with small rounded claws and a tail drag"], ans:3,
+    why:"Their wide-set toes and dragging tail leave a distinctive sliding trackway."},
+   {t:"Where does this animal live?", type:"Habitat",
+    opts:["Pacific kelp forest","Boreal forest","Southwest US and northwest Mexico deserts","Arctic tundra"], ans:2,
+    why:"Gila Monsters live in Sonoran and Mojave Desert habitats."}
+ ]},
+ { n:20, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image34.png", type:"Identification",
+    opts:["Common Garter Snake","Corn Snake","Texas Horned Lizard","Gila Monster"], ans:1,
+    why:"Orange-red blotches on a cream body — the nonvenomous Corn Snake."},
+   {t:"How does this animal kill its prey?", type:"Behavior",
+    opts:["Venomous bite","Constriction","Drowning","Striking with claws"], ans:1,
+    why:"Corn Snakes are constrictors — they squeeze rodents and small birds."},
+   {t:"Where does this animal live?", type:"Habitat",
+    opts:["Open ocean","Forests, fields, and barns in the southeastern US","Alpine cliffs","Arctic tundra"], ans:1,
+    why:"Corn Snakes inhabit a range of habitats across the southeastern US, often near farms."}
+ ]},
+ { n:21, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image33.png", type:"Identification",
+    opts:["Corn Snake","Gila Monster","Common Garter Snake","Texas Horned Lizard"], ans:2,
+    why:"Three pale stripes on a dark olive body — the Common Garter Snake."},
+   {t:"What is unusual about this snake's reproduction?", type:"Reproduction",
+    opts:["They give live birth to 10–40 young","They lay 100 eggs in sand","They lay 1 egg per clutch","They reproduce only every 5 years"], ans:0,
+    why:"Garter Snakes are viviparous — they bear live young."},
+   {t:"Where do these snakes live?", type:"Habitat",
+    opts:["Only Arctic regions","Only kelp forests","Only desert","Across North America, often near water"], ans:3,
+    why:"Garters are the most widespread snake in North America."}
+ ]},
+ { n:22, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image39.png", type:"Identification",
+    opts:["Tiger Salamander","Axolotl","American Bullfrog","Eastern Box Turtle"], ans:2,
+    why:"Large, green-bodied frog with a powerful jaw — the American Bullfrog."},
+   {t:"What does this animal eat?", type:"Behavior",
+    opts:["Only mosquitoes","Anything it can swallow — insects, fish, mice, other frogs","Only plants","Only algae"], ans:1,
+    why:"Bullfrogs are voracious ambush predators that eat anything they can fit in their mouths."},
+   {t:"Where does this animal live?", type:"Habitat",
+    opts:["Permanent freshwater ponds, lakes, and marshes","Saltwater tide pools","Arctic ice","Mountain cliffs"], ans:0,
+    why:"Bullfrogs require permanent fresh water for their multi-year tadpole stage."}
+ ]},
+ { n:23, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image44.png", type:"Identification",
+    opts:["Axolotl","American Bullfrog","Tiger Salamander","Eastern Box Turtle"], ans:2,
+    why:"Stocky body with bold yellow blotches on black — the Tiger Salamander."},
+   {t:"Where does this adult amphibian spend most of its time?", type:"Habitat",
+    opts:["In treetops","On Arctic ice","In open ocean","In burrows underground"], ans:3,
+    why:"Adults are fossorial — they live in burrows and emerge to breed."},
+   {t:"How does this animal reproduce?", type:"Reproduction",
+    opts:["Lays eggs in vernal pools","Live birth on land","Gives birth in trees","Lays eggs on snow"], ans:0,
+    why:"They migrate to fishless seasonal ponds to lay gelatinous egg masses."}
+ ]},
+ { n:24, qs:[
+   {t:"What animal is shown in this image?", img:"quiz_images/image41.png", type:"Identification",
+    opts:["Tiger Salamander","American Bullfrog","Axolotl","Eastern Box Turtle"], ans:2,
+    why:"Aquatic salamander with feathery external gills — the Axolotl."},
+   {t:"Where in the wild is this animal found?", type:"Habitat",
+    opts:["The Amazon","Lake Xochimilco canals near Mexico City","The Great Lakes","The Mojave Desert"], ans:1,
+    why:"Wild Axolotls live only in the cold, high-altitude lake system of Xochimilco."},
+   {t:"How many eggs can a female lay?", type:"Reproduction",
+    opts:["5–7","1","15–20","300–1,000"], ans:3,
+    why:"Females attach 300–1,000 jelly-coated eggs to plants and decor."}
+ ]},
+ { n:25, qs:[
+   {t:"Which common hawk has a distinctive brick-red tail when adult?", type:"Identification",
+    opts:["Bald Eagle","Great Horned Owl","American Crow","Red-Tailed Hawk"], ans:3,
+    why:"The rusty-red tail of the adult Red-Tailed Hawk is its hallmark."},
+   {t:"What is this bird's preferred hunting habitat?", type:"Habitat",
+    opts:["Deep ocean","Open fields and roadsides with perches","Kelp forest","Arctic ice cap"], ans:1,
+    why:"They hunt from utility poles, fence posts, and lone trees overlooking open ground."},
+   {t:"What sound is this bird known for?", type:"Behavior",
+    opts:["A deep hoot","A loud caw","A musical whistle","A piercing scream often used in movies for 'eagle' calls"], ans:3,
+    why:"Its raspy scream is so iconic that movies dub it over actual eagle footage."}
+ ]},
+ { n:26, qs:[
+   {t:"What bird is shown in this image?", img:"quiz_images/image56.png", type:"Identification",
+    opts:["Great Blue Heron","Bald Eagle","American Coot","Sandhill Crane"], ans:0,
+    why:"Tall wading bird with long neck, dagger bill, and slate-blue plumage — the Great Blue Heron."},
+   {t:"How does this bird hunt?", type:"Behavior",
+    opts:["Diving from cliffs","Standing still in shallow water and spearing prey","Scavenging carrion","Filter-feeding plankton"], ans:1,
+    why:"Herons stalk silently in shallows and strike with lightning-fast bill thrusts."},
+   {t:"Where does this bird nest?", type:"Reproduction",
+    opts:["On the ground in deserts","In underground burrows","Colonial 'rookeries' high in trees near water","On Arctic ice"], ans:2,
+    why:"They nest communally in treetop rookeries, often dozens of pairs together."}
+ ]},
+ { n:27, qs:[
+   {t:"Which loud, blue-crested songbird is known for mimicking hawks?", type:"Identification",
+    opts:["Mourning Dove","Northern Cardinal","American Crow","Blue Jay"], ans:3,
+    why:"Blue Jays are crested corvids famous for their hawk-call mimicry."},
+   {t:"What is this bird's most important role in forest ecology?", type:"Behavior",
+    opts:["Pollinating flowers","Filtering pond water","Digging burrows","Caching and dispersing acorns"], ans:3,
+    why:"Jays bury thousands of acorns each fall — many sprout, regenerating oak forests."},
+   {t:"Where do these birds live?", type:"Habitat",
+    opts:["Open ocean","Arctic tundra","Desert dunes","Deciduous and mixed forests, parks, and backyards across eastern North America"], ans:3,
+    why:"Blue Jays favor oak-rich woods and adapt readily to suburbs and parks."}
+ ]},
+ { n:28, qs:[
+   {t:"What bird is shown in this image?", img:"quiz_images/image60.png", type:"Identification",
+    opts:["Common Raven","American Crow","Blue Jay","Bald Eagle"], ans:1,
+    why:"Glossy all-black body, square-ended tail, smaller than a raven — the American Crow."},
+   {t:"How does this bird typically forage?", type:"Behavior",
+    opts:["Strictly carrion","Omnivorous opportunist — eats almost anything","Only seeds","Only fish"], ans:1,
+    why:"Crows eat insects, grain, eggs, carrion, fruit, garbage — nearly anything."},
+   {t:"Where do these birds live?", type:"Habitat",
+    opts:["Only Arctic tundra","Only kelp forests","Almost anywhere in North America — farms, cities, forests","Only deep desert"], ans:2,
+    why:"Crows are one of the most widespread and adaptable birds on the continent."}
+ ]},
+ { n:29, qs:[
+   {t:"What bird is shown in this image?", img:"quiz_images/image69.png", type:"Identification",
+    opts:["Northern Cardinal","Rock Pigeon","Mourning Dove","American Robin"], ans:2,
+    why:"Slender, soft-gray dove with a small head — the Mourning Dove."},
+   {t:"How many eggs does this bird typically lay?", type:"Reproduction",
+    opts:["2 white eggs","10–12 spotted eggs","A single egg","20+ eggs"], ans:0,
+    why:"Mourning Doves almost always lay exactly 2 white eggs per clutch."},
+   {t:"Where do these birds live?", type:"Habitat",
+    opts:["Only Arctic tundra","Only mountain peaks","Open habitats, farms, suburbs across North America","Only deep desert"], ans:2,
+    why:"Doves thrive wherever there's grain and perches — one of the most abundant US birds."}
+ ]},
+ { n:30, qs:[
+   {t:"What bird is shown in this image?", img:"quiz_images/image66.png", type:"Identification",
+    opts:["Northern Cardinal","Scarlet Tanager","House Finch","Vermilion Flycatcher"], ans:0,
+    why:"Crested, bright red with a black face mask — the male Northern Cardinal."},
+   {t:"What does this bird mainly eat?", type:"Behavior",
+    opts:["Only fish","Only carrion","Seeds, fruit, and insects","Only nectar"], ans:2,
+    why:"Cardinals favor seeds (especially sunflower) plus fruit and insects."},
+   {t:"Where do these birds live?", type:"Habitat",
+    opts:["Open ocean","Arctic tundra","Deep desert","Backyards, shrublands, and woodland edges of eastern/central US"], ans:3,
+    why:"Cardinals are non-migratory residents of the eastern and central US, plus parts of Mexico."}
+ ]}
+];
+
+let answered = new Set();
+let correct = 0;
+const quizEl = document.getElementById('quiz');
+
+function render() {
+  quizEl.innerHTML = '';
+  stations.forEach((st, si) => {
+    const div = document.createElement('section');
+    div.className = 'station';
+    div.innerHTML = `<h2>Station ${st.n}</h2>`;
+    st.qs.forEach((q, qi) => {
+      const qid = `q-${si}-${qi}`;
+      const imgHtml = q.img ? `<img class="qimg" src="${q.img}" alt="quiz image" onerror="this.style.display='none'">` : '';
+      const optsHtml = q.opts.map((o, oi) => `
+        <label class="option" id="${qid}-opt-${oi}">
+          <input type="radio" name="${qid}" value="${oi}" onchange="answer(${si},${qi},${oi})">
+          <span>${String.fromCharCode(97+oi)}. ${o}</span>
+        </label>`).join('');
+      div.innerHTML += `
+        <div class="question" id="${qid}">
+          <div class="qtype">Question ${qi+1} · ${q.type}</div>
+          <div class="qtext">${q.t}</div>
+          ${imgHtml}
+          <div class="options">${optsHtml}</div>
+          <div class="feedback" id="${qid}-fb"></div>
+        </div>`;
+    });
+    quizEl.appendChild(div);
+  });
+  updateProgress();
+}
+
+function answer(si, qi, oi) {
+  const key = `${si}-${qi}`;
+  if (answered.has(key)) return;
+  answered.add(key);
+  const q = stations[si].qs[qi];
+  const qid = `q-${si}-${qi}`;
+  const fb = document.getElementById(`${qid}-fb`);
+  document.getElementsByName(qid).forEach(r => r.disabled = true);
+  document.getElementById(`${qid}-opt-${q.ans}`).classList.add('correct');
+  if (oi === q.ans) {
+    correct++;
+    fb.textContent = '✓ Correct. ' + q.why;
+    fb.style.color = 'var(--good)';
+  } else {
+    document.getElementById(`${qid}-opt-${oi}`).classList.add('wrong');
+    fb.textContent = '✗ ' + q.why;
+    fb.style.color = 'var(--bad)';
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  document.getElementById('score').textContent = correct;
+  document.getElementById('progress').textContent = `${answered.size} of 90 answered`;
+}
+
+function resetQuiz() {
+  answered = new Set();
+  correct = 0;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function revealAll() {
+  stations.forEach((st, si) => {
+    st.qs.forEach((q, qi) => {
+      const key = `${si}-${qi}`;
+      if (answered.has(key)) return;
+      answered.add(key);
+      const qid = `q-${si}-${qi}`;
+      document.getElementsByName(qid).forEach(r => r.disabled = true);
+      document.getElementById(`${qid}-opt-${q.ans}`).classList.add('correct');
+      const fb = document.getElementById(`${qid}-fb`);
+      fb.textContent = '✓ ' + q.why;
+      fb.style.color = 'var(--good)';
+    });
+  });
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
